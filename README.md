@@ -1,6 +1,6 @@
 # SignalSight 🚦
 
-**Read a traffic signal from a photo or short video, for colour-blind and low-vision pedestrians and cyclists.**
+**Read a traffic signal from a photo or short video, for blind, low-vision, high-power-glasses and colour-blind pedestrians and cyclists.**
 
 SignalSight is a web app. You point your phone at a traffic signal, take a photo or a 2–5 second clip, and the app tells you whether the signal looks **red, yellow or green**. It says this in words, shows which lamp is lit (top, middle or bottom), and can read the result aloud.
 
@@ -32,7 +32,7 @@ CDS301 Deep Learning project, Sai University (B.Tech).
 ---
 
 ## The problem
-About 1 in 12 men and 1 in 200 women have some form of colour-vision deficiency. Many of them find it hard to tell red from green, especially at night, in glare, or with lone signals where lamp position is not obvious. Low-vision users have the same problem at a distance. Existing help (audible crossing signals) is missing at most junctions.
+Reading a traffic signal is hard for many people: **blind** people cannot see it at all (India has about 4.8 million, plus 29 million with moderate or severe visual impairment); **low-vision** people see only a blur at a distance; people with **high myopia** (high-power glasses, heading towards ~1 billion worldwide by 2050) struggle with distant signals at night, in glare or without their glasses; and about **1 in 12 men** have colour-vision deficiency and find it hard to tell red from green. SignalSight reads the answer aloud automatically, so it works without looking at the screen. Existing help (audible crossing signals) is missing at most junctions.
 
 A simple colour rule is not enough: glare, night lighting, LED flicker, blur, and different signal designs break it. In our tests, a hand-written HSV colour rule reached only **76.6% accuracy on daytime images**, while the deep-learning classifier reached **99.4%**.
 
@@ -256,6 +256,8 @@ Local Docker run: `docker build -t signalsight .` then `docker run -p 7860:7860 
 - **Data:** training data is US (LISA) and Chinese (CCF) signals; adding Indian and close-up phone photos is the next step.
 - **Clips from iPhone:** record with Camera → Formats → *Most Compatible* (H.264).
 - **Dataset licences** (LISA, CCF BDCI) are for academic use; a commercial version would use licensed or self-collected data.
+- **Smart glasses:** run the same model on frames from smart glasses (e.g. via Meta's Wearables Device Access Toolkit) and answer in the wearer's ear.
+- **Agentic, always-on mode:** an assistant that watches the camera while the user walks, notices signals by itself and chimes in ("Signal ahead is red" … "Now green") without any tap.
 
 ## Data and model credits
 - **LISA Traffic Light Dataset**: Jensen, Philipsen, Møgelmose, Moeslund, Trivedi, *"Vision for Looking at Traffic Lights: Issues, Survey, and Perspectives"*, IEEE T-ITS, 2016. Kaggle: `mbornoe/lisa-traffic-light-dataset`.
