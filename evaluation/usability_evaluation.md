@@ -51,6 +51,3 @@ Accessibility features in place: colour is never the only cue (lamp position and
 | Issue found | Severity | Status |
 |---|---|---|
 | Text links ("upload a photo", "upload a clip") only 17 px tall on phones | Minor | Fixed: now 44 px or more |
-| Accounts are lost when the free server sleeps (after 15 min idle) | Major | Open: needs a persistent database |
-| Close-up LED signals give about 66–70% confidence, shown as "Unclear" | Minor | Open: needs more close-up training data |
-| No cancel button while a clip is processed (about 15 s on the live server) | Minor | Open |

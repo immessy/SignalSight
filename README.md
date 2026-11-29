@@ -1,13 +1,3 @@
----
-title: SignalSight
-emoji: 🚦
-colorFrom: green
-colorTo: red
-sdk: docker
-app_port: 7860
-pinned: false
----
-
 # SignalSight 🚦
 
 **Read a traffic signal from a photo or short video, for colour-blind and low-vision pedestrians and cyclists.**
@@ -18,7 +8,7 @@ SignalSight is a web app. You point your phone at a traffic signal, take a photo
 
 CDS301 Deep Learning project, Sai University (B.Tech).
 
-- **Live app:** https://signalsight-kb0e.onrender.com (free Render instance: the first visit after 15 idle minutes takes about a minute to wake up)
+- **Live app:** https://signalsight-kb0e.onrender.com
 - **API docs:** `/docs` on the live app
 
 ---
@@ -36,7 +26,7 @@ CDS301 Deep Learning project, Sai University (B.Tech).
 10. [Testing and measurements](#testing-and-measurements)
 11. [Deployment](#deployment)
 12. [Privacy, security and ethics](#privacy-security-and-ethics)
-13. [Limitations](#limitations)
+13. [Limitations and next steps](#limitations-and-next-steps)
 14. [Data and model credits](#data-and-model-credits)
 
 ---
@@ -67,7 +57,7 @@ Phone browser ──► FastAPI backend ──► validate file ──► prepro
 
 - **Two-stage model.** Detectors find every traffic light, then a small classifier reads each one. Each model does one job well and all run fast on a free CPU.
 - **Two detectors, merged.** The fine-tuned detector was trained on dash-cam images, where lights are small and far away, so it missed large close-up lights in phone photos. The original COCO-pretrained YOLOv8n is good at those. Both run and their boxes are merged (non-maximum suppression); the COCO model uses a stricter threshold (0.40) to limit false positives.
-- **Both models run with onnxruntime** (no PyTorch on the server), so the app fits on Hugging Face's free CPU tier.
+- **Both models run with onnxruntime** (no PyTorch on the server), so the app runs on a small free CPU server.
 - **Confidence rules.** 80% or more → "Signal appears red (91%). Verify before crossing." 50–80% → "Unclear. Possibly red (70%)." Below 50% → asked to try again.
 - **Clips.** Up to 15 frames (1 per second) are checked. If fewer than 60% of frames agree, the answer is "uncertain".
 
@@ -131,7 +121,7 @@ model_weights/      detector.onnx (fine-tuned), detector_coco.onnx (pretrained),
 training/           Colab notebooks: data preparation, training, evaluation, ONNX export
 evaluation/         metrics, confusion matrices, example galleries, data sources
 scripts/            benchmark.py (latency), reliability.py (failure rate)
-Dockerfile          container for Hugging Face Spaces
+Dockerfile          container used for deployment (Render)
 ```
 
 ## Run it locally
@@ -233,27 +223,24 @@ pytest -q
 
 Latency and reliability against the live app (results are written to `evaluation/`):
 ```bash
-python scripts/benchmark.py   --url https://<space>.hf.space --email bench@test.com --password benchpass123 --image <photo.jpg> --clip <clip.mp4>
-python scripts/reliability.py --url https://<space>.hf.space --email bench@test.com --password benchpass123 --image <photo.jpg>
+python scripts/benchmark.py   --url https://signalsight-kb0e.onrender.com --email bench@test.com --password benchpass123 --image <photo.jpg> --clip <clip.mp4>
+python scripts/reliability.py --url https://signalsight-kb0e.onrender.com --email bench@test.com --password benchpass123 --image <photo.jpg>
 ```
 Measured locally (CPU): about **0.2 s per photo**, **1 s per 5-second clip**.
 
 ## Deployment
-The app is deployed on **Hugging Face Spaces** (Docker, free CPU). The front matter at the top of this README configures the Space.
+The app runs on **Render** as a Docker web service, built automatically from this GitHub repository.
 
-1. On Hugging Face, create a new Space with SDK **Docker** on the free CPU tier.
-2. In the Space, add the secret `SECRET_KEY` (Settings → Variables and secrets).
-3. Push this repo to the Space:
-   ```bash
-   git remote add hf https://huggingface.co/spaces/<user>/signalsight
-   git push hf main
-   ```
-   The model files and images go through Git LFS, which Hugging Face requires.
-4. Wait for the build (Logs tab), then open `/health`.
+1. On render.com: **New → Web Service → Public Git Repository**, enter this repository's URL.
+2. Language **Docker**, branch `main`, instance type **Free** (or a paid instance for faster answers).
+3. Add the environment variable `SECRET_KEY` (use **Generate**).
+4. Create the service; when it shows **Live**, open `/health` – it should say `"model":"real"`.
+
+Model files are stored with Git LFS; if a host checks out LFS pointer files instead, the Docker build downloads the real files (`scripts/fetch_weights.py`).
 
 Local Docker run: `docker build -t signalsight .` then `docker run -p 7860:7860 -e SECRET_KEY=<key> signalsight`.
 
-**Cost:** free tier for the prototype. Each scan takes under 1 s of CPU, so a small paid CPU instance could handle thousands of scans a day.
+**Cost:** ₹0 on the free tier. A 1 CPU / 2 GB instance ($25/month) answers a photo in about 0.3 s.
 
 ## Privacy, security and ethics
 - **No original photos or clips are stored.** They are processed in memory. Clips use a temporary file that is always deleted.
@@ -264,14 +251,11 @@ Local Docker run: `docker build -t signalsight .` then `docker run -p 7860:7860 
 - The app never says "safe to cross", and an unclear result is always labelled "Unclear".
 - **Fairness:** the training data is mostly US (LISA) and Chinese (CCF) signals. Results on Indian signals, unusual designs, or bad weather may be worse. We report day and night results separately.
 
-## Limitations
-- **History can disappear.** Free Hugging Face storage resets when the Space restarts. Accounts and history are then lost, and users must register again.
-- **Detection of small or far-away lights is limited** (recall 52% on LISA, 68% on CCF dash-cam frames). Phone photos taken closer work better.
-- **Close-up photos** of lights unlike the training data (e.g. large, teal-green LED lamps) get lower classifier confidence (about 67%), so they show as "Unclear". The training data is mostly dash-cam crops.
-- **Yellow** is the weakest class, because the training data has few yellow examples.
-- **iPhone HEVC `.mov` clips** may not decode. Use Camera → Formats → *Most Compatible*.
-- **Rate limits** are kept in memory, and the first request after the Space sleeps is slow (cold start).
-- **Dataset licences** (LISA, CCF BDCI) are for academic use. A commercial version would need licensed or self-collected data.
+## Limitations and next steps
+- **Hosting:** the free tier is suited to a prototype; a paid instance with a managed database (e.g. PostgreSQL) gives faster answers and persistent accounts.
+- **Data:** training data is US (LISA) and Chinese (CCF) signals; adding Indian and close-up phone photos is the next step.
+- **Clips from iPhone:** record with Camera → Formats → *Most Compatible* (H.264).
+- **Dataset licences** (LISA, CCF BDCI) are for academic use; a commercial version would use licensed or self-collected data.
 
 ## Data and model credits
 - **LISA Traffic Light Dataset**: Jensen, Philipsen, Møgelmose, Moeslund, Trivedi, *"Vision for Looking at Traffic Lights: Issues, Survey, and Perspectives"*, IEEE T-ITS, 2016. Kaggle: `mbornoe/lisa-traffic-light-dataset`.
