@@ -1,0 +1,196 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#0d1117">
+  <meta name="description" content="SignalSight reads traffic-signal colour from a photo or short clip. An assistive aid for colour-blind and low-vision pedestrians and cyclists.">
+  <title>SignalSight</title>
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect x='9' y='1' width='14' height='30' rx='5' fill='%23222'/%3E%3Ccircle cx='16' cy='8' r='4' fill='%23ff4d4d'/%3E%3Ccircle cx='16' cy='16' r='4' fill='%23ffc94d'/%3E%3Ccircle cx='16' cy='24' r='4' fill='%2333d17a'/%3E%3C/svg%3E">
+  <link rel="stylesheet" href="app.css">
+</head>
+<body>
+  <a class="skip" href="#main">Skip to content</a>
+  <header class="topbar">
+    <a class="brand" href="#/scan" aria-label="SignalSight home">
+      <span class="brand-mark" aria-hidden="true"><i></i><i></i><i></i></span>
+      <span>SignalSight</span>
+    </a>
+    <nav id="nav" class="nav" aria-label="Main" hidden>
+      <a href="#/scan" data-route="scan"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M4 8V6a2 2 0 0 1 2-2h2M16 4h2a2 2 0 0 1 2 2v2M20 16v2a2 2 0 0 1-2 2h-2M8 20H6a2 2 0 0 1-2-2v-2M9 12h6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg><span>Scan</span></a>
+      <a href="#/history" data-route="history"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M3 12a9 9 0 1 0 3-6.7L3 8M3 3v5h5M12 7v5l3 2" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg><span>History</span></a>
+      <a href="#/about" data-route="about"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18zM12 11v5M12 8h.01" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg><span>About</span></a>
+      <button id="logout" class="nav-btn" type="button"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M15 4h3a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2h-3M10 17l5-5-5-5M15 12H4" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg><span>Log out</span></button>
+    </nav>
+  </header>
+
+  <main id="main" tabindex="-1">
+    <!-- LOGIN / REGISTER -->
+    <section id="view-auth" class="view" hidden>
+      <div class="card narrow">
+        <h1>Read traffic signals by camera</h1>
+        <p class="muted">Take a photo or short clip of a signal. SignalSight tells you if it looks <strong>red</strong>, <strong>yellow</strong> or <strong>green</strong>, in words and by lamp position.</p>
+        <div class="tabs" role="tablist">
+          <button role="tab" id="tab-login" aria-selected="true" type="button">Log in</button>
+          <button role="tab" id="tab-register" aria-selected="false" type="button">Create account</button>
+        </div>
+        <form id="auth-form" novalidate>
+          <label for="email">Email</label>
+          <input id="email" type="email" autocomplete="email" required>
+          <label for="password">Password <span class="muted small">(8–72 characters)</span></label>
+          <input id="password" type="password" autocomplete="current-password" minlength="8" maxlength="72" required>
+          <div id="auth-error" class="alert" role="alert" hidden></div>
+          <button id="auth-submit" class="btn primary block" type="submit">Log in</button>
+        </form>
+      </div>
+    </section>
+
+    <!-- SCAN -->
+    <section id="view-scan" class="view scan-grid" hidden>
+     <div class="scan-left">
+      <div class="card">
+        <h1>Scan a signal</h1>
+        <p class="muted">Hold the phone steady and keep the signal in the frame. Closer is better.</p>
+        <div class="actions">
+          <button id="btn-photo" class="btn primary big" type="button">
+            <svg aria-hidden="true" viewBox="0 0 24 24"><path d="M4 7h3l2-2h6l2 2h3v12H4z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/><circle cx="12" cy="13" r="3.5" fill="none" stroke="currentColor" stroke-width="2"/></svg>
+            Take photo
+          </button>
+          <button id="btn-clip" class="btn big" type="button">
+            <svg aria-hidden="true" viewBox="0 0 24 24"><rect x="3" y="6" width="13" height="12" rx="2" fill="none" stroke="currentColor" stroke-width="2"/><path d="M16 10l5-3v10l-5-3z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/></svg>
+            Record clip
+          </button>
+        </div>
+        <!-- fallback: the phone's own camera app (used only if the in-page camera is not available) -->
+        <input id="in-photo" type="file" accept="image/jpeg,image/png" capture="environment" class="sr-only" tabindex="-1" aria-hidden="true">
+        <input id="in-clip" type="file" accept="video/mp4,video/quicktime,video/webm" capture="environment" class="sr-only" tabindex="-1" aria-hidden="true">
+        <div id="cam-panel" class="cam" hidden>
+          <video id="cam-video" playsinline muted autoplay aria-label="Live camera preview"></video>
+          <div class="cam-guide" aria-hidden="true"></div>
+          <p id="cam-status" class="small muted center" aria-live="polite">Point at the signal and keep it inside the box.</p>
+          <div class="row cam-row">
+            <button id="cam-shot" class="btn primary" type="button">📸 Capture photo</button>
+            <button id="cam-rec" class="btn" type="button">⏺ Record 4 s clip</button>
+            <button id="cam-flip" class="btn" type="button" aria-label="Switch camera">🔄</button>
+            <button id="cam-close" class="btn" type="button">Close</button>
+          </div>
+        </div>
+        <p class="small center">or <label class="link-btn">upload a photo<input id="in-photo-file" type="file" accept="image/jpeg,image/png" class="sr-only"></label>
+          · <label class="link-btn">upload a clip<input id="in-clip-file" type="file" accept="video/mp4,video/quicktime,video/webm" class="sr-only"></label>
+          · <button id="btn-native" class="link-btn" type="button">use phone camera app</button></p>
+        <p class="small muted center">Photos: JPG/PNG. Clips: MP4, MOV or WebM, up to <span id="lim-sec">15</span> s. On iPhone use Camera → Formats → <em>Most Compatible</em>.</p>
+      </div>
+
+     </div>
+     <div class="scan-right">
+      <div id="placeholder" class="card placeholder">
+        <div class="lamp" aria-hidden="true"><span class="bulb red"><b>R</b></span><span class="bulb yellow"><b>Y</b></span><span class="bulb green"><b>G</b></span></div>
+        <div>
+          <h2>Your result appears here</h2>
+          <ul class="small muted">
+            <li>Fill more of the frame with the signal.</li>
+            <li>Avoid strong glare and backlight.</li>
+            <li>For clips, hold steady for 2–5 seconds.</li>
+          </ul>
+        </div>
+      </div>
+      <div id="busy" class="card busy" hidden aria-live="polite">
+        <div class="spinner" aria-hidden="true"></div>
+        <p id="busy-text">Analysing…</p>
+      </div>
+
+      <div id="scan-error" class="card alert-card" role="alert" hidden>
+        <h2 id="err-title">Could not read the signal</h2>
+        <p id="err-hint"></p>
+        <p class="small muted">Code: <code id="err-code"></code></p>
+      </div>
+
+      <article id="result" class="card result" hidden aria-labelledby="res-state">
+        <div class="result-top">
+          <div class="lamp" id="lamp" aria-hidden="true">
+            <span class="bulb red"><b>R</b></span><span class="bulb yellow"><b>Y</b></span><span class="bulb green"><b>G</b></span>
+          </div>
+          <div class="result-text">
+            <p class="eyebrow" id="res-kind">Photo result</p>
+            <h2 id="res-state" class="state">—</h2>
+            <p id="res-position" class="position"></p>
+            <span id="res-level" class="badge"></span>
+          </div>
+        </div>
+        <p id="res-message" class="message" aria-live="assertive"></p>
+        <div class="meter" aria-hidden="true"><div id="res-bar"></div></div>
+        <p class="small muted" id="res-conf"></p>
+        <div class="row">
+          <button id="speak" class="btn" type="button">🔊 Read aloud</button>
+          <label class="toggle small"><input id="auto-speak" type="checkbox" checked> Read results aloud automatically</label>
+        </div>
+        <div id="clip-info" class="clip-info" hidden>
+          <h3>Frames</h3>
+          <p class="small" id="clip-summary"></p>
+          <div id="votes" class="votes"></div>
+        </div>
+        <figure class="annotated">
+          <img id="res-image" alt="Your photo with detected signals boxed and labelled">
+          <figcaption class="small muted">Boxes show each detected signal with its colour name and confidence.</figcaption>
+        </figure>
+        <div class="feedback" id="feedback">
+          <p><strong>Was this right?</strong></p>
+          <div class="row">
+            <button class="btn" type="button" data-fb="true">👍 Yes</button>
+            <button class="btn" type="button" data-fb="false">👎 No</button>
+          </div>
+          <div id="fb-note-wrap" hidden>
+            <label for="fb-note" class="small">What was the actual colour? (optional)</label>
+            <input id="fb-note" maxlength="500" placeholder="e.g. it was red">
+            <button id="fb-send" class="btn primary" type="button">Send</button>
+          </div>
+          <p id="fb-done" class="small ok-text" hidden>Thanks, feedback saved.</p>
+        </div>
+        <p class="small muted" id="res-meta"></p>
+      </article>
+     </div>
+    </section>
+
+    <!-- HISTORY -->
+    <section id="view-history" class="view" hidden>
+      <div class="card">
+        <div class="row between"><h1>History</h1><button id="refresh" class="btn small-btn" type="button">Refresh</button></div>
+        <p class="muted small">Only small thumbnails are kept. Your original photos and clips are never stored.</p>
+        <div id="hist-error" class="alert" role="alert" hidden></div>
+        <p id="hist-empty" class="muted center" hidden>No scans yet. <a href="#/scan">Scan a signal</a>.</p>
+        <ul id="hist-list" class="hist"></ul>
+      </div>
+    </section>
+
+    <!-- ABOUT -->
+    <section id="view-about" class="view" hidden>
+      <div class="card prose">
+        <h1>About SignalSight</h1>
+        <p>SignalSight helps colour-blind and low-vision pedestrians and cyclists check a traffic signal. It reports the colour in words, by lamp position (top, middle, bottom) and aloud.</p>
+        <h2>Important</h2>
+        <p class="warn"><strong>This is an assistive aid, not a safety system.</strong> It can be wrong. It never tells you it is safe to cross. Always check traffic and other cues before you cross.</p>
+        <h2>How it works</h2>
+        <ol>
+          <li>A detector (YOLOv8n, fine-tuned) finds traffic lights in the picture.</li>
+          <li>A classifier (MobileNetV2, fine-tuned) reads each light: red, yellow or green.</li>
+          <li>The biggest, clearest light is the headline answer. For clips, frames vote and must mostly agree.</li>
+        </ol>
+        <h2>Reading the result</h2>
+        <ul>
+          <li><strong>Clear</strong>: confidence 80% or more.</li>
+          <li><strong>Unclear</strong>: 50–80%, or the frames of a clip disagree. Do not rely on it.</li>
+          <li>Below 50%, you are asked to try again.</li>
+        </ul>
+        <h2>Privacy</h2>
+        <p>Photos and clips are processed in memory and deleted. Only a small thumbnail and the result are saved to your history. You can delete any item.</p>
+        <h2>Tips</h2>
+        <ul><li>Get closer, fill more of the frame with the signal.</li><li>Avoid strong glare and backlight.</li><li>For clips, hold steady for 2–5 seconds.</li></ul>
+        <p class="small muted">CDS301 Deep Learning project, Sai University. Trained on LISA Traffic Light and CCF BDCI datasets.</p>
+      </div>
+    </section>
+  </main>
+
+  <footer class="foot small">Assistive aid only. Always verify the signal and traffic before crossing.</footer>
+  <script src="app.js"></script>
+</body>
+</html>
