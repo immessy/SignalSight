@@ -1,0 +1,47 @@
+{
+  "url": "https://signalsight-kb0e.onrender.com",
+  "model": "real",
+  "cold_start": {
+    "health_ms": 127,
+    "first_image_ms": 4151,
+    "first_image_status": 200
+  },
+  "image": {
+    "end_to_end": {
+      "n": 20,
+      "median_ms": 3101,
+      "p95_ms": 3805,
+      "min_ms": 2819,
+      "max_ms": 4600
+    },
+    "server_reported": {
+      "n": 20,
+      "median_ms": 2969,
+      "p95_ms": 3676,
+      "min_ms": 2691,
+      "max_ms": 4470
+    },
+    "status_codes": {
+      "200": 20
+    }
+  },
+  "clip": {
+    "end_to_end": {
+      "n": 20,
+      "median_ms": 15004,
+      "p95_ms": 16897,
+      "min_ms": 13299,
+      "max_ms": 21513
+    },
+    "server_reported": {
+      "n": 20,
+      "median_ms": 14784,
+      "p95_ms": 16676,
+      "min_ms": 13068,
+      "max_ms": 21310
+    },
+    "status_codes": {
+      "200": 20
+    }
+  }
+}

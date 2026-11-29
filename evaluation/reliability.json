@@ -1,0 +1,33 @@
+{
+  "url": "https://signalsight-kb0e.onrender.com",
+  "sequential": {
+    "requests": 50,
+    "failures": 0,
+    "success_rate": 1.0,
+    "status_codes": {
+      "200": 50
+    },
+    "latency": {
+      "n": 50,
+      "median_ms": 3010,
+      "p95_ms": 3430,
+      "min_ms": 2896,
+      "max_ms": 3684
+    }
+  },
+  "concurrent_5": {
+    "requests": 25,
+    "failures": 0,
+    "success_rate": 1.0,
+    "status_codes": {
+      "200": 25
+    },
+    "latency": {
+      "n": 25,
+      "median_ms": 14602,
+      "p95_ms": 16505,
+      "min_ms": 3378,
+      "max_ms": 16592
+    }
+  }
+}
