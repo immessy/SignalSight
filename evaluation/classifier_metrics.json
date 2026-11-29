@@ -1,0 +1,113 @@
+{
+  "mobilenetv2": {
+    "accuracy": 0.9901,
+    "macro_f1": 0.9779,
+    "per_class_f1": {
+      "red": 0.996,
+      "yellow": 0.9468,
+      "green": 0.9909
+    }
+  },
+  "hsv_baseline": {
+    "accuracy": 0.9178,
+    "macro_f1": 0.9055,
+    "per_class_f1": {
+      "red": 0.9247,
+      "yellow": 0.8754,
+      "green": 0.9164
+    }
+  },
+  "by_time_of_day": {
+    "day": {
+      "n": 2039,
+      "mobilenetv2": {
+        "accuracy": 0.9936,
+        "macro_f1": 0.9865,
+        "per_class_f1": {
+          "red": 0.9979,
+          "yellow": 0.9682,
+          "green": 0.9934
+        }
+      },
+      "hsv_baseline": {
+        "accuracy": 0.7661,
+        "macro_f1": 0.781,
+        "per_class_f1": {
+          "red": 0.803,
+          "yellow": 0.855,
+          "green": 0.6849
+        }
+      }
+    },
+    "night": {
+      "n": 4450,
+      "mobilenetv2": {
+        "accuracy": 0.991,
+        "macro_f1": 0.9783,
+        "per_class_f1": {
+          "red": 0.997,
+          "yellow": 0.945,
+          "green": 0.993
+        }
+      },
+      "hsv_baseline": {
+        "accuracy": 0.9829,
+        "macro_f1": 0.9635,
+        "per_class_f1": {
+          "red": 0.9882,
+          "yellow": 0.913,
+          "green": 0.9893
+        }
+      }
+    }
+  },
+  "by_dataset": {
+    "ccf": {
+      "n": 917,
+      "mobilenetv2": {
+        "accuracy": 0.9782,
+        "macro_f1": 0.9318,
+        "per_class_f1": {
+          "red": 0.9882,
+          "yellow": 0.8333,
+          "green": 0.974
+        }
+      },
+      "hsv_baseline": {
+        "accuracy": 0.9389,
+        "macro_f1": 0.8122,
+        "per_class_f1": {
+          "red": 0.9581,
+          "yellow": 0.5333,
+          "green": 0.9451
+        }
+      }
+    },
+    "lisa": {
+      "n": 6489,
+      "mobilenetv2": {
+        "accuracy": 0.9918,
+        "macro_f1": 0.9809,
+        "per_class_f1": {
+          "red": 0.9973,
+          "yellow": 0.9521,
+          "green": 0.9931
+        }
+      },
+      "hsv_baseline": {
+        "accuracy": 0.9148,
+        "macro_f1": 0.9095,
+        "per_class_f1": {
+          "red": 0.9194,
+          "yellow": 0.8968,
+          "green": 0.9125
+        }
+      }
+    }
+  },
+  "test_counts": {
+    "red": 3510,
+    "green": 3385,
+    "yellow": 511
+  }
+}

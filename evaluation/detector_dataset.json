@@ -1,0 +1,18 @@
+{
+  "train": {
+    "images": 4593,
+    "boxes": 18246,
+    "by_dataset": {
+      "ccf": 1820,
+      "lisa": 2773
+    }
+  },
+  "val": {
+    "images": 808,
+    "boxes": 3577,
+    "by_dataset": {
+      "ccf": 390,
+      "lisa": 418
+    }
+  }
+}

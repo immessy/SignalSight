@@ -1,0 +1,38 @@
+{
+  "lisa_test": {
+    "pretrained_coco_640px": {
+      "frames": 400,
+      "gt_boxes": 1302,
+      "AP50": 0.079,
+      "precision@0.25": 0.2679,
+      "recall@0.25": 0.1352,
+      "median_cpu_ms_per_frame": 108.4
+    },
+    "finetuned_960px": {
+      "frames": 400,
+      "gt_boxes": 1302,
+      "AP50": 0.5467,
+      "precision@0.25": 0.7567,
+      "recall@0.25": 0.5207,
+      "median_cpu_ms_per_frame": 247.3
+    }
+  },
+  "ccf_test": {
+    "pretrained_coco_640px": {
+      "frames": 390,
+      "gt_boxes": 2120,
+      "AP50": 0.1816,
+      "precision@0.25": 0.6918,
+      "recall@0.25": 0.1514,
+      "median_cpu_ms_per_frame": 109.7
+    },
+    "finetuned_960px": {
+      "frames": 390,
+      "gt_boxes": 2120,
+      "AP50": 0.7016,
+      "precision@0.25": 0.8044,
+      "recall@0.25": 0.683,
+      "median_cpu_ms_per_frame": 251.1
+    }
+  }
+}

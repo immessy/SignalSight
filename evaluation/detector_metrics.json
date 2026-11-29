@@ -1,0 +1,8 @@
+{
+  "frames": 400,
+  "gt_boxes": 1261,
+  "AP50": 0.0777,
+  "precision@0.25": 0.2712,
+  "recall@0.25": 0.1396,
+  "median_cpu_ms_per_frame": 105.5
+}

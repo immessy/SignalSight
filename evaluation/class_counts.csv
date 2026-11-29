@@ -1,0 +1,7 @@
+dataset,split,red,yellow,green
+ccf,test,510,22,385
+ccf,train,2186,77,1713
+ccf,val,430,20,430
+lisa,test,3000,489,3000
+lisa,train,6135,344,6330
+lisa,val,1500,175,1500
